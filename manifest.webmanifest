@@ -1,0 +1,21 @@
+{
+ "name": "Street 3on3 Arcade Basketball",
+ "short_name": "Street 3on3",
+ "start_url": "./index.html",
+ "display": "fullscreen",
+ "orientation": "landscape",
+ "background_color": "#05050a",
+ "theme_color": "#05050a",
+ "icons": [
+  {
+   "src": "assets/icon512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "assets/icon180.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  }
+ ]
+}
