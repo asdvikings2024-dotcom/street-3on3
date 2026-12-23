@@ -1225,13 +1225,13 @@ function drawPlayer(c,p){
   if(REP){if(an==='hit'&&p.rf===3)lift=hp*0.25;}else if(p.down>0){if(!p.dn0||p.down>p.dn0)p.dn0=p.down;
     if(HAS(p,'hit')){const u=1-p.down/p.dn0;an='hit';fi=u<0.08?1:u<0.16?2:u<0.3?3:u<0.62?4:u<0.78?5:u<0.9?6:7;if(fi===3)lift=hp*0.25;}else{an='def';fi=5;}}
   else p.dn0=0;
-  if(!REP&&p.anim&&p.anim!==an&&!(p.anim==='sprint'&&an==='dribble')&&!(p.anim==='dribble'&&an==='sprint')&&!(p.anim==='sprint'&&an==='runL')&&!(p.anim==='runL'&&an==='sprint'))p.xf={an:p.anim,fi:p.fi,t:0.085,f:p.lf||f};
+  if(!REP&&p.anim&&p.anim!==an&&!(p.anim==='sprint'&&an==='dribble')&&!(p.anim==='dribble'&&an==='sprint')&&!(p.anim==='sprint'&&an==='runL')&&!(p.anim==='runL'&&an==='sprint')&&(p.lf===undefined||p.lf===f))p.xf={an:p.anim,fi:p.fi,t:0.085,f:p.lf||f};
   p.anim=an;p.fi=fi;if(an.startsWith('runB')||an.startsWith('runF'))f=1;
   if(p.spin>0){p.spin-=1/60;f=Math.floor(p.spin/0.07)%2?-f:f;}
   if(p.dunking&&p.dstyle==='rev'&&ball.t/ball.dur>0.5)f=-f;
-  if(p.lf!==undefined&&p.lf!==f&&!p.spin)p.turn=0.09;p.lf=f;
+  if(p.lf!==undefined&&p.lf!==f)p.xf=null;p.lf=f;
   if(p.pz>0.35&&p.z===0)p.land=0.13;p.pz=p.z;
-  let sqx=1,sqy=1;if(p.turn>0){p.turn-=1/60;sqx=1-0.45*Math.max(0,p.turn)/0.09;}if(p.land>0){p.land-=1/60;const q=Math.max(0,p.land)/0.13;sqx*=1+0.1*q;sqy=1-0.12*q;}
+  let sqx=1,sqy=1;if(p.land>0){p.land-=1/60;const q=Math.max(0,p.land)/0.13;sqx*=1+0.1*q;sqy=1-0.12*q;}
   if(IMGS[p.ci]&&p.ghost.length){const src=atlas(G.nat[p.t],p.ci);c.globalCompositeOperation='lighter';
     p.ghost.forEach((g,i)=>{const fr2=(META[p.ci][g.an]||META[p.ci].idle)[g.fi]||META[p.ci].idle[0],[gx,gy]=P(g.x,g.y,g.z),gs=hpOf(p)/FUA;
       c.save();c.globalAlpha=0.07+0.07*i;c.translate(gx,gy);c.scale(g.f,1);c.drawImage(src,fr2[0],fr2[1],fr2[2],fr2[3],-fr2[4]*gs,-fr2[5]*gs,fr2[2]*gs,fr2[3]*gs);c.restore();});
