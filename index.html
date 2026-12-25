@@ -208,7 +208,11 @@ const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 /* full court: x along the court 0..L (left->right), y depth 0 (far)..W (near), z height */
 const L=32,W=12,HB=1.575,R3=6.75,CW3=W/2-0.9,BRK=HB+Math.sqrt(R3*R3-CW3*CW3);
-let GW=400;const OX=()=>(GW-400)/2;
+let GW=400;const OX=()=>(GW-400)/2;window.UIF=1;
+/* testi piu leggibili sui telefoni: le scritte piccole del canvas vengono ingrandite */
+(()=>{const d=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'font');if(!d||!d.set)return;
+  Object.defineProperty(CanvasRenderingContext2D.prototype,'font',{configurable:true,get(){return d.get.call(this);},
+    set(v){if(window.UIF>1&&this.canvas&&this.canvas.id==='cv')v=String(v).replace(/(\d+(?:\.\d+)?)px/,(m,n)=>{n=+n;return(n<14?n+(14-n)*(window.UIF-1):n).toFixed(1)+'px';});d.set.call(this,v);}});})();
 const VW=400,VH=300,S=40,YD=0.352,ZF=0.8,HZ0=112,SC=2.0,RZ=5.0,FU=230,FUA=FU*0.8;let HZ=HZ0;
 const kx=y=>0.84+0.26*y/W;
 let camX=5;
@@ -1815,7 +1819,7 @@ function headCrop(c,ni,ci,x,y,w,h){if(!IMGS[ci])return;const fr=META[ci].por[0],
 function flag(c,ni,x,y,w,h){const N=NAT[ni];c.save();rrect(c,x,y,w,h,4);c.clip();c.fillStyle=N.j;c.fillRect(x,y,w,h);c.fillStyle=N.s;c.beginPath();c.moveTo(x+w*0.62,y);c.lineTo(x+w,y);c.lineTo(x+w,y+h);c.lineTo(x+w*0.38,y+h);c.closePath();c.fill();
   const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'rgba(255,255,255,.35)');g.addColorStop(0.5,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(0,0,0,.35)');c.fillStyle=g;c.fillRect(x,y,w,h);c.restore();c.strokeStyle='rgba(0,0,0,.8)';c.lineWidth=1;rrect(c,x+0.5,y+0.5,w-1,h-1,4);c.stroke();}
 function menuBg(c,dt){
-  const ai=[0,3,1,4,5,8][(Math.floor(Math.max(0,G.time)/12)%6+6)%6],sx=camX,sh=HZ;camX=4+((G.time*0.6)%20);HZ=HZ0+20;scene(c,ARENAS[ai],false);camX=sx;HZ=sh;
+  const ai=[0,3,1,4,5,8][(Math.floor(Math.max(0,G.time)/12)%6+6)%6],sx=camX,sh=HZ;camX=4+((G.time*0.6)%20);HZ=HZ0+20;scene(c,ARENAS[ai],false);camX=sx;HZ=sh;{const R=c.canvas.height/VH;c.setTransform(R,0,0,R,0,0);c.translate(OX(),0);}
   const g=c.createLinearGradient(0,0,0,VH);g.addColorStop(0,'rgba(6,7,14,.55)');g.addColorStop(0.6,'rgba(6,7,14,.78)');g.addColorStop(1,'rgba(6,7,14,.95)');c.fillStyle=g;c.fillRect(-OX(),0,GW,VH);
   c.save();c.globalCompositeOperation='lighter';for(let i=0;i<5;i++){const x=((G.time*40+i*97)%560)-80;const lg=c.createLinearGradient(x,0,x+60,VH);lg.addColorStop(0,'rgba(255,106,26,0)');lg.addColorStop(0.5,`rgba(255,${80+i*20},26,.07)`);lg.addColorStop(1,'rgba(255,106,26,0)');c.fillStyle=lg;c.beginPath();c.moveTo(x,0);c.lineTo(x+26,0);c.lineTo(x+86,VH);c.lineTo(x+60,VH);c.closePath();c.fill();}c.restore();
   const v=c.createRadialGradient(200,150,90,200,150,260);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.55)');c.fillStyle=v;c.fillRect(-OX(),0,GW,VH);
@@ -1836,7 +1840,7 @@ function statBar(c,lb,v,x,y){c.font=`6px ${FONT}`;c.textAlign='left';c.fillStyle
 function drawMenu(c,dt){
   UI.t+=dt;UI.hits=[];menuPoll(dt);
   const R=c.canvas.height/VH;c.setTransform(R,0,0,R,0,0);c.fillStyle='#05050a';c.fillRect(0,0,GW,VH);c.translate(OX(),0);
-  if(drawArtMenu(c,dt)){if(UI.scr==='main')drawCarBadge(c);return;}
+  {const u0=window.UIF;if(UI.scr==='chars'||UI.scr==='nat')window.UIF=Math.min(u0,1.15);const ok=drawArtMenu(c,dt);window.UIF=u0;if(ok){if(UI.scr==='main')drawCarBadge(c);return;}}
   menuBg(c,dt);
   const t=UI.t,S2=UI.scr;
   if(S2==='title'){
@@ -2153,7 +2157,7 @@ body.touch.playing .game{padding:0}`;document.head.appendChild(css);
   $('tpz').addEventListener('pointerdown',e=>{e.preventDefault();if(G.run&&!G.over)pause(!G.pause);});
   let fsT=0;tc.addEventListener('pointerdown',()=>{if(fsT++||document.fullscreenElement)return;try{const el=document.documentElement;const r=el.requestFullscreen&&el.requestFullscreen({navigationUI:'hide'});if(r&&r.then)r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{});}catch(_){}}).catch(()=>{});}catch(_){}},true);
   const ori=()=>{const b=document.body,t=b.classList.contains('touch'),p=innerHeight>innerWidth;b.classList.toggle('rot',t&&p);
-    const Wl=Math.max(innerWidth,innerHeight),Hs=Math.min(innerWidth,innerHeight);let gw=400;if(t&&b.classList.contains('playing'))gw=Math.round(Math.min(720,Math.max(400,300*Wl/Hs)));
+    const Wl=Math.max(innerWidth,innerHeight),Hs=Math.min(innerWidth,innerHeight);window.UIF=t&&Hs<560?(Hs<430?1.55:1.35):1;let gw=400;if(t&&b.classList.contains('playing'))gw=Math.round(Math.min(720,Math.max(400,300*Wl/Hs)));
     if(gw!==GW){GW=gw;const cvv=$('cv');cvv.width=Math.round(GW*1.92);cvv.height=576;}b.style.setProperty('--ar',(GW/300).toFixed(4));
     const sw=Math.min(Wl,Hs*GW/300);b.classList.toggle('bars',t&&(Wl-sw)/2>=95);};ori();addEventListener('resize',ori);addEventListener('orientationchange',()=>setTimeout(ori,200));
   let oriK='';
